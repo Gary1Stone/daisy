@@ -4,6 +4,7 @@ import (
 	"log"
 	"time"
 
+	"github.com/gbsto/daisy/alerts"
 	"github.com/gbsto/daisy/db"
 	"github.com/gbsto/daisy/photos"
 	"github.com/gbsto/daisy/webserver"
@@ -38,6 +39,8 @@ func everyQuarterHour() {
 
 	for now := range ticker.C {
 		webserver.ResetHits()
+
+		alerts.CheckForLateProbes()
 
 		// Check if it's currently the 2 AM hour
 		if now.Hour() == 2 {

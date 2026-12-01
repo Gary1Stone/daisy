@@ -37,14 +37,14 @@ func (a *Alert) GetAlertTable() string {
 			deviceName = deviceName[:10]
 		}
 		fmt.Fprintf(&table, `<tr><td>%s %s</td>`, icons.GetIcon(item.DeviceIcon), deviceName)
-		fmt.Fprintf(&table, `<td>%s %s</td>`, icons.GetIcon(item.ActionIcon), a.xlateAction(item.Action, item.Uid_ack))
+		fmt.Fprintf(&table, `<td>%s %s</td>`, icons.GetIcon(item.ActionIcon), a.xlateAction(item.Action, item.Notes, item.Uid_ack))
 		fmt.Fprintf(&table, `<td><button type="button" onclick="ackAlert('%d');">Dismiss</button></td></tr>`, item.Aid)
 	}
 	table.WriteString("</tbody></table>")
 	return table.String()
 }
 
-func (a *Alert) xlateAction(action string, uid_ack int) string {
+func (a *Alert) xlateAction(action, notes string, uid_ack int) string {
 	msg := ""
 	switch action {
 	case wizards.Sighting: // "SIGHTING":
@@ -88,6 +88,11 @@ func (a *Alert) xlateAction(action string, uid_ack int) string {
 		msg = "Software was requested"
 		if uid_ack == 0 {
 			msg = "Computer needs software added"
+		}
+	case "ALERT":
+		msg = "Alert created"
+		if uid_ack == 0 {
+			msg = notes
 		}
 	}
 	return msg

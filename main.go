@@ -26,7 +26,7 @@ func main() {
 	daisyLogger := setupLogFiles()
 	defer daisyLogger.Close()
 	log.Println("Starting Daisy...")
-	db.StartServer()                   // Start the database server
+	db.StartServer() // Start the database server
 	schedule.StartServer()             // Schedule 2 am backups and photos directory cleanups
 	passkey.StartWebAuthn()            // Configure Passkey for use
 	svg.StartGraphCache()              // Generate the cached graphs every 15 minutes

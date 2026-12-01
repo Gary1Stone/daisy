@@ -43,9 +43,11 @@ func GetSpeedChartData() string {
 		return ""
 	}
 
+	// reverse the slices
 	for left, right := 0, len(data.Timestamps)-1; left < right; left, right = left+1, right-1 {
 		data.Timestamps[left], data.Timestamps[right] = data.Timestamps[right], data.Timestamps[left]
 		data.Download[left], data.Download[right] = data.Download[right], data.Download[left]
+		data.Upload[left], data.Upload[right] = data.Upload[right], data.Upload[left]
 	}
 
 	encoded, err := json.Marshal(data)

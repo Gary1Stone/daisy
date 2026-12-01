@@ -67,9 +67,9 @@ func (a *Alert) buildAlertWhereClause() (string, []any) {
 	} else if a.Aid < 0 {
 		whereClause.WriteString("AND A.aid>0 ")
 	}
-	// UID is optional (can assign only to a group)
+	// UID is optional (alert can be assign to a group only)
 	if a.Uid > 0 {
-		whereClause.WriteString("AND A.uid=? ")
+		whereClause.WriteString("AND (A.uid IS NULL OR A.uid=?) ")
 		params = append(params, a.Uid)
 	} else if a.Uid == 0 {
 		whereClause.WriteString("AND A.uid IS NULL ")
@@ -103,7 +103,7 @@ func (a *Alert) getAlerts() ([]*AlertInfo, error) {
 	query := `
 		SELECT A.id, coalesce(A.aid, 0), coalesce(A.Uid, 0), A.gid, coalesce(A.ack, 0), A.wait,
 		B.action, coalesce(B.Cid, 0), coalesce(B.notes, ''), coalesce(B.sid, 0), coalesce(S.name, ''),
-		D.name, D.type, I.icon, coalesce(B.uid_ack, 0), J.icon, P.fullname
+		D.name, D.type, coalesce(I.icon, ''), coalesce(B.uid_ack, 0), coalesce(J.icon,''), coalesce(P.fullname, '')
 		FROM alerts A
 		LEFT JOIN action_log B on A.aid=B.aid
 		LEFT JOIN devices D on D.cid=B.cid
@@ -113,7 +113,7 @@ func (a *Alert) getAlerts() ([]*AlertInfo, error) {
 		LEFT JOIN profiles P ON P.uid=A.uid
 	`
 	query += whereClause
-	query += "LIMIT 1000 "
+	query += "LIMIT 100 "
 	rows, err := db.Conn.Query(query, params...)
 	if err != nil {
 		log.Println(err)
@@ -131,6 +131,7 @@ func (a *Alert) getAlerts() ([]*AlertInfo, error) {
 			&alert.Uid_ack, &alert.ActionIcon, &alert.Fullname)
 		if err != nil {
 			log.Println(err)
+			return nil, err
 		} else {
 			alerts = append(alerts, &alert)
 		}

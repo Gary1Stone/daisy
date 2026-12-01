@@ -24,6 +24,7 @@ import (
 	"github.com/gbsto/daisy/software"
 	"github.com/gbsto/daisy/speed"
 	"github.com/gbsto/daisy/svg"
+	"github.com/gbsto/daisy/tap"
 
 	"github.com/gbsto/daisy/util"
 
@@ -75,6 +76,7 @@ func GetHome(c *fiber.Ctx) error {
 	var unwanted software.Unwanted
 	var alerts alerts.Alert
 	alerts.Uid = user.Uid
+	alerts.Gid = db.GetGid(user.Uid)
 
 	return c.Render("home", addNavigationIcons(fiber.Map{
 		"title":            template.HTML("&#127809; Daisy"),
@@ -98,6 +100,8 @@ func GetHome(c *fiber.Ctx) error {
 		"unwantedSoftware": template.HTML(unwanted.BuildUnwantedTable()),
 		"m30Report":        template.HTML(m30.BuildM30Summary()),
 		"GraphData":        speed.GetSpeedChartData(),
+		"netData":          tap.GetNetworkChartData(),
+		"routerIcon":       template.HTML(icons.GetIcon("router")),
 	}))
 }
 

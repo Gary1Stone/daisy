@@ -21,6 +21,9 @@ func StartServer(daisyLogger *lumberjack.Logger) {
 	domain := os.Getenv("HOST")
 	httpsPort := os.Getenv("PORT")
 
+	
+const domainName = "daisy.hopto.org"
+
 	// Working Directories
 	workingDir, err := os.Getwd()
 	if err != nil {
@@ -48,7 +51,7 @@ func StartServer(daisyLogger *lumberjack.Logger) {
 	app := fiber.New(fiber.Config{
 		Views:              engine,
 		ServerHeader:       "Daisy",
-		AppName:            "Daisy App v2026.08.28",
+		AppName:            "Daisy App v2026.11.28",
 		EnableIPValidation: true,
 	})
 	server := app.Server()

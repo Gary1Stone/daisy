@@ -356,8 +356,12 @@ func (act *Action) AddAction(curUid int) error {
 		act.OpenedInt = time.Now().UTC().Unix() // GMT time in seconds
 	}
 	//Set the group IDs for the user and inform
-	act.Gid = db.GetGid(act.Uid)
-	//	act.Inform_gid, _ = GetGid(act.Inform)
+	if act.Gid == 0 {
+		act.Gid = db.GetGid(act.Uid)
+	}
+	if act.Inform > 0 && act.Inform_gid == 0 {
+		act.Inform_gid = db.GetGid(act.Inform)
+	}
 	//If action is to be closed, set the closed time and ack(s)
 	if act.Active == 0 {
 		act.ClosedInt = act.OpenedInt // closed when it was opened

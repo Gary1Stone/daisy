@@ -20,13 +20,12 @@
     
     <article>
       <header>
-        {{.devicesIcon}}&nbsp;Online Devices (per day)
+        Network Device Counts
       </header>
       <section>
-        {{.onlineSpark}}
-        <p>Max: {{.maxHitsMonth}} in the past 30 days</p>
-        <p>{{.onlineCount}} Currently online. (excludes guest WiFi)</p>
+        <div id="netChart" data-chart="{{ .netData }}"></div>
       </section>
+        <p>{{.onlineCount}} Devices currently online</p>
       <footer>
         <a href="online.html" role="button">Online</a>
       </footer>
@@ -34,7 +33,7 @@
     
     <article>
       <header>
-          {{.devicesIcon}}&nbsp;<span data-tooltip="Excludes devices on the GUEST network">Last Checkin</span>
+          {{.devicesIcon}}&nbsp;<span data-tooltip="Excludes devices on the GUEST network">Device Last Checkin</span>
       </header>
       <section>
         {{.devicesOnline}}
@@ -71,7 +70,6 @@
     </article>
 
   </div>
-  
   <div class="grid">
 
     <article>
@@ -87,7 +85,7 @@
 
     <article>
       <header>
-        D'Link M30 Router Status
+      {{ .routerIcon }}  D'Link M30 Router Status
       </header>
       <section>
         {{.m30Report}}
@@ -112,6 +110,16 @@
       </footer>
     </article>
 
+
+    <article>
+      <header>
+        {{.devicesIcon}}&nbsp;Daisy Users (per day)
+      </header>
+      <section>
+        {{.onlineSpark}}
+        <p>Max: {{.maxHitsMonth}} in the past 30 days</p>
+      </section>
+    </article>
   </div>
 
 </main>

@@ -21,6 +21,8 @@ const (
 	Install  = "INSTALL"
 	Remove   = "REMOVE"
 	Request  = "REQUEST"
+	Alert    = "ALERT"
+	Comment  = "COMMENT"
 )
 
 func BuildWizardTitle(wizkey string) string {
