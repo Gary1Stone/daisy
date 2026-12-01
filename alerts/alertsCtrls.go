@@ -89,8 +89,8 @@ func (a *Alert) xlateAction(action, notes string, uid_ack int) string {
 		if uid_ack == 0 {
 			msg = "Computer needs software added"
 		}
-	case "ALERT":
-		msg = "Alert created"
+	case wizards.Alert:
+		msg = "Alert Created"
 		if uid_ack == 0 {
 			msg = notes
 		}
