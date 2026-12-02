@@ -356,8 +356,8 @@ func (act *Action) AddAction(curUid int) error {
 		act.OpenedInt = time.Now().UTC().Unix() // GMT time in seconds
 	}
 	//Set the group IDs for the user and inform
-	if act.Gid == 0 {
-		act.Gid = db.GetGid(act.Uid)
+	if act.Uid == 0 && act.Gid == 0 {
+		act.Gid = db.GetGid(curUid)
 	}
 	if act.Inform > 0 && act.Inform_gid == 0 {
 		act.Inform_gid = db.GetGid(act.Inform)
