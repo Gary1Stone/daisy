@@ -17,7 +17,9 @@ type M30msgs struct {
 }
 
 type M30status struct {
-	Id         int    `json:"id"`         // primary key
+	Id         int    `json:"id"`         // Primary key
+	Site       string `json:"site"`       // Site data
+	Source     string `json:"source"`     // Hostname of this computer
 	Created    int    `json:"created"`    // UTC created date
 	Report     int    `json:"Report"`     // YYYYMMDDHH of the report (groups rows into a report)
 	Title      string `json:"title"`      // Name of the issue found
@@ -27,14 +29,13 @@ type M30status struct {
 	Sample1    string `json:"sample1"`    // An example of the issue copied from the log file
 	Sample2    string `json:"sample2"`    // A second example
 	Sample3    string `json:"sample3"`    // A third example
-	SrcId      int    `json:"srcid"`      // Source ID
 	ReportDate string `json:"reportdate"` // YYYY-MM-DD
 }
 
-// Get the High-Water Marks (largest src_id)
+// Get the High-Water Marks (largest id)
 func (m *M30msgs) GetM30Hwm() (int, error) {
 	cnt := 0
-	query := "SELECT COALESCE(MAX(src_id), 0) FROM m30status" //If table is empty, would get a null error
+	query := "SELECT COALESCE(MAX(id), 0) FROM m30status" //If table is empty, would get a null error
 	err := db.Conn.QueryRow(query).Scan(&cnt)
 	if err != nil && err != sql.ErrNoRows {
 		log.Println(err)
@@ -52,7 +53,7 @@ func (m *M30msgs) SaveM30() error {
 	defer tx.Rollback()
 
 	//Prepare the insert statement
-	const Query = "INSERT OR IGNORE INTO m30status (src_id, created, report, title, severity, occurances, occurs, sample1, sample2, sample3) VALUES (?,?,?,?,?,?,?,?,?,?)"
+	const Query = "INSERT OR IGNORE INTO m30status (id, created, site, source, report, title, severity, occurances, occurs, sample1, sample2, sample3) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"
 	stmt, err := db.Conn.Prepare(Query)
 	if err != nil {
 		log.Printf("Error preparing M30 insert statement: %v", err)
@@ -60,7 +61,7 @@ func (m *M30msgs) SaveM30() error {
 	}
 
 	for _, r := range m.Records {
-		_, err = stmt.Exec(r.Id, r.Created, r.Report, r.Title, r.Severity, r.Occurances, r.Occurs, r.Sample1, r.Sample2, r.Sample3)
+		_, err = stmt.Exec(r.Id, r.Created, r.Site, r.Source, r.Report, r.Title, r.Severity, r.Occurances, r.Occurs, r.Sample1, r.Sample2, r.Sample3)
 
 		if err != nil {
 			log.Printf("Error saving M30 record for %v: %v", r.Id, err)
@@ -78,10 +79,10 @@ func (m *M30msgs) SaveM30() error {
 func getM30status(tzoff int) ([]M30status, error) {
 	var items []M30status
 	query := `SELECT id, created, strftime('%Y-%m-%d %H', created-?, 'unixepoch') AS reportdate, 
-		src_id, report, title, severity, occurances, occurs, sample1, sample2, sample3
+		 report, title, severity, occurances, occurs, sample1, sample2, sample3
 		FROM m30status
-		WHERE severity > 0 AND created > strftime('%s', 'now', '-7 days')
-		ORDER BY report, src_id`
+		WHERE severity > 0 AND created > strftime('%s', 'now', '-1 days')
+		ORDER BY report, id`
 
 	rows, err := db.Conn.Query(query, tzoff)
 	if err != nil {
@@ -93,7 +94,7 @@ func getM30status(tzoff int) ([]M30status, error) {
 	// Loop through rows, using Scan to assign column data to struct fields.
 	for rows.Next() {
 		var item M30status
-		err := rows.Scan(&item.Id, &item.Created, &item.ReportDate, &item.SrcId, &item.Report, &item.Title,
+		err := rows.Scan(&item.Id, &item.Created, &item.ReportDate, &item.Report, &item.Title,
 			&item.Severity, &item.Occurances, &item.Occurs, &item.Sample1, &item.Sample2, &item.Sample3)
 		if err != nil {
 			log.Println(err)
@@ -177,7 +178,7 @@ type summary struct {
 func getM30Summary() (items []summary, err error) {
 	query := `SELECT severity, title, SUM(occurances) AS total
 		FROM m30status
-		WHERE severity > 0 AND created > strftime('%s', 'now', '-7 days')
+		WHERE severity > 0 AND created > strftime('%s', 'now', '-1 days')
 		GROUP BY severity, title
 		ORDER BY severity, title`
 
