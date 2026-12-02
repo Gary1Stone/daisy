@@ -72,7 +72,7 @@ func PostTapsApi(c *fiber.Ctx) error {
 
 func (m *Msg) getTapHwm() (int, error) {
 	cnt := 0
-	query := "SELECT COALESCE(MAX(src_id), 0) FROM dhcp WHERE host=?"
+	query := "SELECT COALESCE(MAX(id), 0) FROM dhcp WHERE host=?"
 	err := db.Conn.QueryRow(query, m.Host).Scan(&cnt)
 	if err != nil && err != sql.ErrNoRows {
 		log.Println(err)
@@ -81,7 +81,7 @@ func (m *Msg) getTapHwm() (int, error) {
 	return cnt, err
 }
 
-// in the database, ensure host + src_id are unique in the dhcp table
+// in the database, ensure host + id are unique in the dhcp table
 func (m *Msg) saveTaps() error {
 	tx, err := db.Conn.Begin()
 	if err != nil {
@@ -89,17 +89,18 @@ func (m *Msg) saveTaps() error {
 		return err
 	}
 	defer tx.Rollback()
-	const Query = `INSERT OR IGNORE INTO dhcp (src_id, created, site, host, ssid, bssid, mac, hostname, ip, vendor, clientid, israndom) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+	const Query = `INSERT OR IGNORE INTO dhcp (id, created, site, host, ssid, bssid, mac, hostname, ip, vendor, clientid, israndom) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 	stmt, err := db.Conn.Prepare(Query)
 	if err != nil {
-		log.Fatalf("FATAL: Error preparing DHCP insert statement: %v", err)
+		log.Println("Error preparing DHCP insert statement.", err)
+		return err
 	}
 
 	for _, r := range m.Records {
 		_, err := stmt.Exec(r.Id, r.Created, r.Site, r.Host, r.Ssid, r.Bssid, r.Mac, r.Hostname, r.IP, r.Vendor, r.ClientID, r.IsRandom)
 		if err != nil {
-			log.Printf("Error saving DHCP record for %v: %v", r.Id, err)
+			log.Printf("Error saving DHCP record for %v: %v\n", r.Id, err)
 			return err
 		}
 	}
