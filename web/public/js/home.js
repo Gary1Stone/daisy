@@ -38,7 +38,7 @@ function initialize() {
 function ackAlert(aid = 0) {
     const sendData = {
         task: "get_alerts", 
-        aid: txt2int(aid)
+        aid: txt2Int(aid)
     };
     postForm("home", sendData, (html) => {
         const alertsEl = document.getElementById("alerts");
