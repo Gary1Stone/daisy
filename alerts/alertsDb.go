@@ -39,10 +39,11 @@ type AlertInfo struct {
 
 type Alert struct {
 	AlertTable
-	Cid_ack int `json:"cid_ack"`
-	Sid_ack int `json:"sid_ack"`
-	Sid     int `json:"sid"`
-	Cid     int `json:"cid"`
+	Cid_ack int    `json:"cid_ack"` // Was the computer alert acknowledged
+	Sid_ack int    `json:"sid_ack"` // Was the software alert acknowledged
+	Sid     int    `json:"sid"`     // Software ID with the issue
+	Cid     int    `json:"cid"`     // Computer ID with the issue
+	Src     string `json:"src"`     // What generated the alert
 }
 
 // Filter is based on Alert struct where:
@@ -159,8 +160,8 @@ func (a *Alert) getAlerts() ([]*AlertInfo, error) {
 
 // curUid, aid, active int, alerts []alerts.AlertInfo
 func (a *Alert) AddAlert() {
-	query := "INSERT INTO alerts (aid, uid, gid, ack, wait) VALUES (?,?,?,?,?)"
-	result, err := db.Conn.Exec(query, db.ForeignKey(a.Aid), db.ForeignKey(a.Uid), a.Gid, db.ForeignKey(a.Ack), a.Wait)
+	query := "INSERT INTO alerts (aid, uid, gid, ack, wait, src) VALUES (?,?,?,?,?,?)"
+	result, err := db.Conn.Exec(query, db.ForeignKey(a.Aid), db.ForeignKey(a.Uid), a.Gid, db.ForeignKey(a.Ack), a.Wait, a.Src)
 	if err != nil {
 		log.Println(err)
 		return
@@ -198,7 +199,7 @@ func (a *Alert) AckAlert(curUid, uid, aid int, uid_ack, cid_ack, sid_ack bool) e
 	}
 
 	// Ack this alert
-	query := "UPDATE alerts SET ack=? WHERE uid=? and aid=?"
+	query := "UPDATE alerts SET ack=? WHERE (uid=? OR uid IS NULL) AND aid=?"
 	_, err := db.Conn.Exec(query, db.ForeignKey(curUid), db.ForeignKey(uid), db.ForeignKey(aid))
 	if err != nil {
 		log.Println(err)
