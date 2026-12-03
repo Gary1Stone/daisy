@@ -46,6 +46,7 @@ func routes(app *fiber.App) {
 	app.Post("/api/passkey/loginFinish", passkey.FinishLogin)
 	app.Post("/api/taps", api.PostTapsApi)
 	app.Post("/api/m30msgs", api.PostM30Api)
+	app.Post("/api/m30online", api.PostM30online)
 	app.Post("/api/speed", api.PostSpeedApi)
 	app.Get("/ticket.html", checkToken, cmd.GetTicket)
 	app.Post("/ticket", checkToken, cmd.PostTicket)
