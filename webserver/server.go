@@ -24,8 +24,6 @@ import (
 	"gopkg.in/natefinch/lumberjack.v2"
 )
 
-//const domainName = "daisy.hopto.org"
-
 func StartServer(daisyLogger *lumberjack.Logger) {
 	// Constants
 	httpsPort := os.Getenv("PORT")
@@ -66,7 +64,6 @@ func StartServer(daisyLogger *lumberjack.Logger) {
 	// Give external access to the public folder
 	app.Static("/", publicDir)
 	app.Use(recover.New())
-
 	app.Use(addHitCounter())
 	addProtection(app)
 	app.Use(secureOnly(httpsPort))
@@ -101,11 +98,10 @@ func StartServer(daisyLogger *lumberjack.Logger) {
 		})
 	})
 
-	// Start the three listeners
-	// Start server on HTTPS port 80, 443, 8443
+	// Start the three listeners on ports 80, 443, 8443
 	// Remember to open ports 8443, 443 and 80 in the windows firewall
 	// And open ports 587 and 465 for sending email as well
-	// Set port forwarding up on your ISP modem/router/wifi
+	// Set port forwarding up on your ISP modem/router/wifi for all these ports
 	cleanup, err := startListeners(app, certDir)
 	if err != nil {
 		log.Fatal(err)
