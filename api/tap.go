@@ -91,11 +91,12 @@ func (m *Msg) saveTaps() error {
 	defer tx.Rollback()
 	const Query = `INSERT OR IGNORE INTO dhcp (id, created, site, host, ssid, bssid, mac, hostname, ip, vendor, clientid, israndom) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
-	stmt, err := db.Conn.Prepare(Query)
+	stmt, err := tx.Prepare(Query)
 	if err != nil {
 		log.Println("Error preparing DHCP insert statement.", err)
 		return err
 	}
+	defer stmt.Close()
 
 	for _, r := range m.Records {
 		_, err := stmt.Exec(r.Id, r.Created, r.Site, r.Host, r.Ssid, r.Bssid, r.Mac, r.Hostname, r.IP, r.Vendor, r.ClientID, r.IsRandom)
@@ -107,6 +108,7 @@ func (m *Msg) saveTaps() error {
 
 	if err := tx.Commit(); err != nil {
 		log.Println(err)
+		return err
 	}
 
 	return nil

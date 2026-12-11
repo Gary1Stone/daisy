@@ -168,11 +168,11 @@ function initializeNetChart() {
           points: { show: true, size: 6, fill: "#0066cc" }
         },
         {
-          label: "DHCP",
+          label: "+Guest",
           stroke: "#4eb948",
           width: 2,
-          fill: "rgba(0, 102, 204, 0.1)",
-          points: { show: true, size: 6, fill: "#0066cc" }
+          fill: "rgba(110, 174, 238, 0.1)",
+          points: { show: true, size: 6, fill: "#8e27b1" }
         }
       ]
     };

@@ -19,11 +19,17 @@ func GetDailyCountsPerNetwork() ([]netcounts, error) {
 	const query = `SELECT site, ssid, COUNT(*) AS count, CAST(strftime('%s', day) AS INTEGER) AS theDate
 	FROM (
 	    SELECT DISTINCT site, ssid, mac, IP, strftime('%Y-%m-%d', created, 'unixepoch') as day
-          FROM dhcp
-          WHERE created > strftime('%s', 'now', '-30 days')
+	      FROM dhcp
+	      WHERE created > strftime('%s', 'now', '-30 days')
 	)
-	GROUP BY theDate, ssid 
+	GROUP BY theDate, ssid
 	ORDER BY theDate, site, ssid DESC LIMIT 30`
+
+	// const query = `SELECT site, 'Guest+WKNC' AS network, COUNT(*),
+	// 	strftime('%s', substr(date, 1, 4) || '-' || substr(date, 5, 2) || '-' || substr(date, 7, 2)) AS day
+	// 	FROM m30online
+	// 	WHERE date > strftime('%Y%m%d', 'now', '-30 days')
+	// 	GROUP BY date`
 	rows, err := db.Conn.Query(query)
 	if err != nil {
 		log.Println(err)

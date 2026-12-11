@@ -54,11 +54,12 @@ func (m *M30msgs) SaveM30() error {
 
 	//Prepare the insert statement
 	const Query = "INSERT OR IGNORE INTO m30status (id, created, site, source, report, title, severity, occurances, occurs, sample1, sample2, sample3) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"
-	stmt, err := db.Conn.Prepare(Query)
+	stmt, err := tx.Prepare(Query)
 	if err != nil {
 		log.Printf("Error preparing M30 insert statement: %v", err)
 		return err
 	}
+	defer stmt.Close()
 
 	for _, r := range m.Records {
 		_, err = stmt.Exec(r.Id, r.Created, r.Site, r.Source, r.Report, r.Title, r.Severity, r.Occurances, r.Occurs, r.Sample1, r.Sample2, r.Sample3)
@@ -71,6 +72,7 @@ func (m *M30msgs) SaveM30() error {
 
 	if err := tx.Commit(); err != nil {
 		log.Println(err)
+		return err
 	}
 
 	return nil

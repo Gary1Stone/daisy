@@ -47,11 +47,12 @@ func (m *M30onlinePayload) SaveRecords() error {
 
 	//Prepare the insert statement
 	const Query = "INSERT OR IGNORE INTO m30online (id, date, mac, hostname, vendor, is_random, is_wifi, site, source) VALUES (?,?,?,?,?,?,?,?,?)"
-	stmt, err := db.Conn.Prepare(Query)
+	stmt, err := tx.Prepare(Query)
 	if err != nil {
 		log.Printf("Error preparing M30 insert statement: %v", err)
 		return err
 	}
+	defer stmt.Close()
 
 	for _, r := range m.Records {
 		_, err = stmt.Exec(r.Id, r.Date, r.Mac, r.Hostname, r.Vendor, r.IsRandom, r.IsWifi, r.Site, r.Source)

@@ -52,7 +52,7 @@ func connectToDatabase() {
 	}
 	databaseFilePath := filepath.Join(workDir, "db", dbURL)
 
-	Conn, err = sql.Open("sqlite", databaseFilePath)
+	Conn, err = sql.Open("sqlite", databaseFilePath+"?_pragma=busy_timeout%3d5000")
 	if err != nil {
 		// This error is unlikely here, but we handle it just in case.
 		log.Fatalf("FATAL: Error preparing database connection: %v", err)
@@ -73,12 +73,6 @@ func connectToDatabase() {
 	_, err = Conn.Exec("PRAGMA journal_mode = WAL;")
 	if err != nil {
 		log.Fatalf("FATAL: Failed to set WAL journal mode: %v", err)
-	}
-
-	// Set a busy timeout to prevent SQLITE_BUSY errors on concurrent writes. 5 seconds is a reasonable default.
-	_, err = Conn.Exec("PRAGMA busy_timeout = 5000;")
-	if err != nil {
-		log.Fatalf("FATAL: Failed to set busy_timeout pragma: %v", err)
 	}
 
 	// Check if the database is empty

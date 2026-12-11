@@ -119,11 +119,12 @@ func (m *SpeedPayload) saveSpeed() error {
 	PacketLossSent, PacketLossDup, PacketLossMax, Site, Source
 	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
-	stmt, err := db.Conn.Prepare(query)
+	stmt, err := tx.Prepare(query)
 	if err != nil {
 		log.Printf("FATAL: Error preparing speedtest insert statement: %v", err)
 		return err
 	}
+	defer stmt.Close()
 
 	for _, r := range m.Records {
 		_, err := stmt.Exec(r.Id, r.Created, r.IsWiFi, r.Ssid, r.Bssid, r.Rssi,
@@ -140,6 +141,7 @@ func (m *SpeedPayload) saveSpeed() error {
 
 	if err := tx.Commit(); err != nil {
 		log.Println(err)
+		return err
 	}
 
 	return nil
