@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -125,7 +126,12 @@ func secureOnly(port string) fiber.Handler {
 		if c.Protocol() == "https" {
 			return c.Next()
 		}
-		targetURL := "https://" + c.Hostname() + c.OriginalURL() + port
+		targetHost := c.Hostname()
+		port = strings.TrimSpace(port)
+		if port != "" && port != ":80" && port != ":443" {
+			targetHost += port
+		}
+		targetURL := "https://" + targetHost + c.OriginalURL()
 		return c.Redirect(targetURL, fiber.StatusMovedPermanently)
 	}
 }
