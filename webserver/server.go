@@ -170,18 +170,13 @@ func startListeners(app *fiber.App, certDir string) (func(), error) {
 	}
 
 	go func() {
-		log.Println("HTTP listening on :80")
-
 		if err := httpServer.Serve(httpListener); err != nil && err != http.ErrServerClosed {
 			log.Printf("HTTP listener error: %v", err)
 		}
 	}()
 
-	log.Printf("Checking autocert certificate for %s", domainName)
 	if _, err := manager.GetCertificate(&tls.ClientHelloInfo{ServerName: domainName}); err != nil {
 		log.Printf("Autocert certificate check failed for %s: %v; TLS handshakes will retry", domainName, err)
-	} else {
-		log.Printf("Autocert certificate ready for %s", domainName)
 	}
 
 	// --------------------------------
@@ -219,8 +214,6 @@ func startListeners(app *fiber.App, certDir string) (func(), error) {
 		}
 
 		go func() {
-			log.Printf("HTTPS listening on :%s", port)
-
 			if err := server.Serve(tlsListener); err != nil {
 				log.Printf("HTTPS :%s error: %v", port, err)
 			}
