@@ -33,7 +33,7 @@ func PostOnlineApi(c *fiber.Ctx) error {
 	// This is to make sure the .env file is properly updated before running another network probe (isaw/laptops)
 	if !checkNetProbe(request.NetProbe, request.Site) {
 		msg := "API: Failure saving online history. Site is misconfgured in the .env file. Then reset it in the Sites admin screen in Daisy"
-		log.Println(msg)
+		log.Printf("%s, netProbe: %s, site: %s", msg, request.NetProbe, request.Site)
 		return c.Status(fiber.StatusUnauthorized).SendString(response)
 	}
 
