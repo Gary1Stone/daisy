@@ -14,17 +14,55 @@ type netcounts struct {
 	count   int
 }
 
+/*
+-- List entries occurring within 5 minutes of the previous entry in the last 6 hours
+WITH recent AS (
+    SELECT
+        created,
+        hostname,
+        LAG(created) OVER (
+            PARTITION BY hostname
+            ORDER BY created
+        ) AS previous_created
+    FROM dhcp
+    WHERE created >= strftime('%s', 'now') - 21600
+)
+SELECT
+    datetime(created, 'unixepoch') AS timestamp,
+    hostname,
+    datetime(previous_created, 'unixepoch') AS previous_timestamp,
+    created - previous_created AS seconds_between
+FROM recent
+WHERE created - previous_created <= 300
+ORDER BY hostname, created;
+*/
+
+/*-- Show mac/hostnames with frequent entries in the last 6 hours
+SELECT
+    mac, hostname,
+    COUNT(*) AS entries,
+    MIN(datetime(created, 'unixepoch')) AS first_seen,
+    MAX(datetime(created, 'unixepoch')) AS last_seen
+FROM dhcp
+WHERE created >= strftime('%s', 'now') - 21600
+GROUP BY mac
+HAVING COUNT(*) >= 10
+ORDER BY entries DESC;
+*/
+
+// dhcp log files
 func GetDailyCountsPerNetwork() ([]netcounts, error) {
 	var items []netcounts
-	const query = `SELECT site, ssid, COUNT(*) AS count, CAST(strftime('%s', day) AS INTEGER) AS theDate
+	const query = `SELECT site, 'Guests', COUNT(*) AS count, CAST(strftime('%s', day) AS INTEGER) AS theDate
 	FROM (
-	    SELECT DISTINCT site, ssid, mac, IP, strftime('%Y-%m-%d', created, 'unixepoch') as day
+	    SELECT DISTINCT site, mac, IP, strftime('%Y-%m-%d', created, 'unixepoch') as day
 	      FROM dhcp
 	      WHERE created > strftime('%s', 'now', '-30 days')
 	)
-	GROUP BY theDate, ssid
-	ORDER BY theDate, site, ssid DESC LIMIT 30`
+	GROUP BY theDate
+	ORDER BY theDate, site DESC LIMIT 30`
 
+	// if m30 log files are working...
 	// const query = `SELECT site, 'Guest+WKNC' AS network, COUNT(*),
 	// 	strftime('%s', substr(date, 1, 4) || '-' || substr(date, 5, 2) || '-' || substr(date, 7, 2)) AS day
 	// 	FROM m30online
