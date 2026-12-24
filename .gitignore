@@ -11,3 +11,5 @@ devices.exe
 web/public/icons
 certs/acme_account+key
 certs/acme_account+key
+certs/acme_account+key
+certs/daisy.hopto.org
