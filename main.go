@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 
 	"github.com/gbsto/daisy/db"
+	"github.com/gbsto/daisy/m30log"
 	"github.com/gbsto/daisy/passkey"
 	"github.com/gbsto/daisy/schedule"
 	"github.com/gbsto/daisy/svg"
@@ -24,6 +25,7 @@ func main() {
 	defer daisyLogger.Close()
 	log.Println("Starting Daisy...")
 	db.StartServer()                   // Start the database server
+	m30log.StartM30EmailImporter()     // Import M30 log emails from Gmail
 	schedule.StartServer()             // Schedule 2 am backups and photos directory cleanups
 	passkey.StartWebAuthn()            // Configure Passkey for use
 	svg.StartGraphCache()              // Generate the cached graphs every 15 minutes

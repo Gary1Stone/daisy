@@ -25,6 +25,9 @@ WHERE field = 'SITE' AND parent != '';
 
 CREATE INDEX logins_idx ON logins ("id" ASC, "timestamp" ASC, "uid" ASC, "success" ASC);
 
+CREATE UNIQUE INDEX m30log_email_line_idx
+		ON m30log (email_message_id, line_number);
+
 CREATE INDEX "profiles_idx" ON "profiles" (
 	"user"	ASC
 );
@@ -248,6 +251,29 @@ CREATE TABLE "locks" (
 );
 
 CREATE TABLE logins (id INTEGER NOT NULL UNIQUE, timestamp INTEGER NOT NULL DEFAULT (strftime('%s', 'now')), uid INTEGER, tzoff INTEGER NOT NULL DEFAULT 0, longitude REAL NOT NULL, latitude REAL NOT NULL, community_id INTEGER, city_id INTEGER, ip TEXT NOT NULL, success INTEGER NOT NULL DEFAULT (0), session TEXT NOT NULL DEFAULT "", distance INTEGER NOT NULL DEFAULT 0, home TEXT NOT NULL DEFAULT "", country TEXT NOT NULL, state TEXT NOT NULL, city TEXT NOT NULL, community TEXT NOT NULL, timezone TEXT NOT NULL DEFAULT "", PRIMARY KEY (id AUTOINCREMENT), FOREIGN KEY (city_id) REFERENCES cities (city_id) ON DELETE SET NULL ON UPDATE CASCADE, FOREIGN KEY (community_id) REFERENCES communities (community_id) ON DELETE SET NULL ON UPDATE CASCADE, FOREIGN KEY (uid) REFERENCES profiles (uid) ON DELETE SET NULL ON UPDATE CASCADE);
+
+CREATE TABLE m30log (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	created INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+	source_ip TEXT NOT NULL DEFAULT '',
+	priority INTEGER NOT NULL DEFAULT 0,
+	facility INTEGER NOT NULL DEFAULT 0,
+	severity TEXT NOT NULL DEFAULT '',
+	program TEXT NOT NULL DEFAULT '',
+	pid INTEGER NOT NULL DEFAULT 0,
+	KernelUptime INTEGER NOT NULL DEFAULT 0,
+	message TEXT NOT NULL DEFAULT '',
+	wifi_client_mac TEXT NOT NULL DEFAULT '',
+	wifi_event_type TEXT NOT NULL DEFAULT '',
+	wifi_interface TEXT NOT NULL DEFAULT '',
+	wifi_wcid INTEGER NOT NULL DEFAULT 0,
+	site TEXT NOT NULL DEFAULT '',
+	source TEXT NOT NULL DEFAULT '',
+	raw_line TEXT NOT NULL,
+	email_message_id TEXT NOT NULL,
+	line_number INTEGER NOT NULL,
+	received_at INTEGER NOT NULL
+) STRICT;
 
 CREATE TABLE m30online (
     id        INTEGER PRIMARY KEY,
