@@ -1,5 +1,10 @@
 package m30log
 
+/* 
+	read the emails from gmail and parse them into the m30log table
+	Nice to have: accurate timestamps converting "Dec 27 09:40:08" to UTC 
+
+*/
 import (
 	"bytes"
 	"database/sql"
@@ -316,8 +321,6 @@ func importM30Email(client *imapclient.Client, uid, uidValidity uint32, trashMai
 		return fmt.Errorf("save message lines: %w", err)
 	}
 
-	//	log.Println(trashMailbox)
-
 	if err := client.UidMove(uidSet, trashMailbox); err != nil {
 		return fmt.Errorf("move processed message to Trash: %w", err)
 	}
@@ -537,3 +540,4 @@ func saveM30LogLines(messageID string, receivedAt time.Time, body string) error 
 	}
 	return tx.Commit()
 }
+

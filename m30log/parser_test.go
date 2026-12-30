@@ -44,3 +44,46 @@ func TestParseUDPPacketRejectsOutOfRangePriority(t *testing.T) {
 		t.Fatal("ParseUDPPacket() error = nil, want out-of-range PRI error")
 	}
 }
+
+func TestParseUDPPacketExtractsCreatedTime(t *testing.T) {
+	tests := []struct {
+		name       string
+		receivedAt time.Time
+		raw        string
+		want       time.Time
+	}{
+		{
+			name:       "December log received in January",
+			receivedAt: time.Date(2026, time.January, 2, 12, 0, 0, 0, time.Local),
+			raw:        "<30>kernel: Dec 7 09:40:08 [254407.080176] message",
+			want:       time.Date(2025, time.December, 7, 9, 40, 8, 0, time.Local),
+		},
+		{
+			name:       "January log received in December",
+			receivedAt: time.Date(2026, time.December, 30, 12, 0, 0, 0, time.Local),
+			raw:        "<30>kernel: Jan 1 09:40:08 [254407.080176] message",
+			want:       time.Date(2027, time.January, 1, 9, 40, 8, 0, time.Local),
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			entry, err := ParseUDPPacket(test.raw, "", test.receivedAt)
+			if err != nil {
+				t.Fatalf("ParseUDPPacket() error = %v", err)
+			}
+
+			want := test.want.UTC().Unix()
+			if entry.Created != want {
+				t.Errorf("Created = %d, want %d", entry.Created, want)
+			}
+		})
+	}
+}
+
+func TestDetermineUtcTimeUsesFallbackWithoutTimestamp(t *testing.T) {
+	fallback := time.Date(2026, time.January, 2, 12, 0, 0, 0, time.UTC).Unix()
+	if got := determineUtcTime("<30>kernel: message", fallback); got != fallback {
+		t.Errorf("determineUtcTime() = %d, want fallback %d", got, fallback)
+	}
+}

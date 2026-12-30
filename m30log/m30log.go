@@ -98,6 +98,7 @@ type WiFiEvent struct {
 
 // UDPLogEntry represents a parsed syslog packet received over UDP from the D-Link M30.
 type UDPLogEntry struct {
+	Created      int64
 	ReceivedAt   time.Time //
 	SourceIP     string
 	Priority     int
@@ -121,8 +122,8 @@ func (r *UDPLogEntry) SaveRecord() error {
 
 	// Prepare the insert statement
 	const query = `INSERT INTO m30log 
-	(source_ip, priority, facility, severity, program, pid, KernelUptime, Message, wifi_client_mac, wifi_event_type, wifi_interface, wifi_wcid) 
-	VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`
+	(source_ip, priority, facility, severity, program, pid, KernelUptime, Message, wifi_client_mac, wifi_event_type, wifi_interface, wifi_wcid, created) 
+	VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
 	stmt, err := tx.Prepare(query)
 	if err != nil {
 		log.Println(err)
@@ -145,7 +146,7 @@ func (r *UDPLogEntry) SaveRecord() error {
 	}
 
 	// Execute the insert statement
-	_, err = stmt.Exec(r.SourceIP, r.Priority, r.Facility, r.Severity, r.Program, r.PID, uptime, r.Message, wifiClientMAC, wifiEventType, wifiInterface, wifiWCID)
+	_, err = stmt.Exec(r.SourceIP, r.Priority, r.Facility, r.Severity, r.Program, r.PID, uptime, r.Message, wifiClientMAC, wifiEventType, wifiInterface, wifiWCID, r.Created)
 	if err != nil {
 		log.Println(err)
 		return err

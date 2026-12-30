@@ -12,6 +12,8 @@ var severityNames = []string{
 	"EMERG", "ALERT", "CRIT", "ERR", "WARN", "NOTICE", "INFO", "DEBUG",
 }
 
+var syslogDatePattern = regexp.MustCompile(`(^|[[:space:]>])([A-Z][a-z]{2} +[0-9]{1,2} +[0-9]{2}:[0-9]{2}:[0-9]{2})($|[[:space:]\[])`)
+
 // Primary UDP syslog pattern: <5>kernel: [254407.080176] message
 var udpLogPattern = regexp.MustCompile(`(?s)^<(\d{1,3})>([^:\[\s]+)(?:\[(\d+)\])?:\s?(.*)$`)
 
@@ -73,12 +75,18 @@ func extractWiFiEvent(msg string) *WiFiEvent {
 
 // ParseUDPPacket parses a raw UDP syslog datagram and extracts kernel uptime and Wi-Fi telemetry.
 func ParseUDPPacket(raw string, srcAddr string, receivedAt time.Time) (UDPLogEntry, error) {
+	referenceTime := receivedAt
+	if referenceTime.IsZero() {
+		referenceTime = time.Now()
+	}
+	previousCreated := referenceTime.Unix()
 	cleaned := strings.TrimRight(raw, "\r\n\x00")
 
 	matches := udpLogPattern.FindStringSubmatch(cleaned)
 	if matches == nil {
 		// packet does not match M30 UDP format, Still save the log entry
 		return UDPLogEntry{
+			Created:      previousCreated,
 			ReceivedAt:   receivedAt,
 			SourceIP:     srcAddr,
 			Priority:     0,
@@ -126,7 +134,10 @@ func ParseUDPPacket(raw string, srcAddr string, receivedAt time.Time) (UDPLogEnt
 		wifi = extractWiFiEvent(msg)
 	}
 
+	created := determineUtcTime(cleaned, previousCreated)
+
 	return UDPLogEntry{
+		Created:      created,
 		ReceivedAt:   receivedAt,
 		SourceIP:     srcAddr,
 		Priority:     pri,
@@ -138,4 +149,40 @@ func ParseUDPPacket(raw string, srcAddr string, receivedAt time.Time) (UDPLogEnt
 		WiFi:         wifi,
 		Message:      msg,
 	}, nil
+}
+
+// Date format from M30 email log is: Dec 27 09:40:08.
+// The year is inferred from the reference timestamp, and the log timezone is
+// assumed to be the server's local timezone.
+func determineUtcTime(cleaned string, previousCreated int64) int64 {
+	matches := syslogDatePattern.FindStringSubmatch(cleaned)
+	if matches == nil {
+		return previousCreated
+	}
+
+	t, err := time.ParseInLocation("Jan _2 15:04:05", matches[2], time.Local)
+	if err != nil {
+		return previousCreated
+	}
+
+	reference := time.Unix(previousCreated, 0).In(time.Local)
+	t = t.AddDate(reference.Year(), 0, 0)
+
+	nearest := t
+	nearestDistance := t.Sub(reference)
+	if nearestDistance < 0 {
+		nearestDistance = -nearestDistance
+	}
+	for _, candidate := range []time.Time{t.AddDate(-1, 0, 0), t.AddDate(1, 0, 0)} {
+		distance := candidate.Sub(reference)
+		if distance < 0 {
+			distance = -distance
+		}
+		if distance < nearestDistance {
+			nearest = candidate
+			nearestDistance = distance
+		}
+	}
+
+	return nearest.UTC().Unix()
 }
